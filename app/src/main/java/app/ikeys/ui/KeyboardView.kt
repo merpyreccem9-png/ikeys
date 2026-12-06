@@ -40,17 +40,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val DIGITS = "1234567890"
 private const val RU_ROW_1 = "йцукенгшщзх"
 private const val RU_ROW_2 = "фывапролджэ"
 private const val RU_ROW_3 = "ячсмитьбю"
 
 private enum class ShiftState { Off, Once, Caps }
 
-/** Этап 1: три буквенных ряда русской раскладки. */
+/** Этап 2: ряд цифр и три буквенных ряда русской раскладки. */
 @Composable
 fun KeyboardView(
     onText: (String) -> Unit,
@@ -90,6 +92,7 @@ fun KeyboardView(
                 ),
             verticalArrangement = Arrangement.spacedBy(m.rowGap),
         ) {
+            DigitRow(m, onText)
             LetterRow(RU_ROW_1, m, shift, typeLetter)
             LetterRow(RU_ROW_2, m, shift, typeLetter)
 
@@ -118,6 +121,40 @@ fun KeyboardView(
 }
 
 @Composable
+private fun DigitRow(
+    m: KeyMetrics,
+    onText: (String) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(m.digitGap)) {
+        DIGITS.forEach { ch ->
+            Key(
+                modifier = Modifier.width(m.digitWidth),
+                m = m,
+                height = m.digitHeight,
+                onTap = { onText(ch.toString()) },
+            ) {
+                KeyLabel(ch.toString(), m)
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeyLabel(text: String, m: KeyMetrics) {
+    val fontSize = with(LocalDensity.current) { m.labelSize.toSp() }
+    BasicText(
+        text = text,
+        maxLines = 1,
+        style = TextStyle(
+            color = Palette.Label,
+            fontSize = fontSize,
+            fontWeight = FontWeight.Light,
+            fontFamily = FontFamily.SansSerif,
+        ),
+    )
+}
+
+@Composable
 private fun LetterRow(
     letters: String,
     m: KeyMetrics,
@@ -142,17 +179,7 @@ private fun LetterKey(
         m = m,
         onTap = { onLetter(ch) },
     ) {
-        val fontSize = with(LocalDensity.current) { m.labelSize.toSp() }
-        BasicText(
-            text = label,
-            maxLines = 1,
-            style = TextStyle(
-                color = Palette.Label,
-                fontSize = fontSize,
-                fontWeight = FontWeight.Light,
-                fontFamily = FontFamily.SansSerif,
-            ),
-        )
+        KeyLabel(label, m)
     }
 }
 
@@ -167,6 +194,7 @@ private fun Key(
     m: KeyMetrics,
     function: Boolean = false,
     repeating: Boolean = false,
+    height: Dp = m.keyHeight,
     onTap: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -182,7 +210,7 @@ private fun Key(
 
     Box(
         modifier = modifier
-            .height(m.keyHeight)
+            .height(height)
             .drawBehind {
                 drawRoundRect(
                     color = Palette.KeyShadow,

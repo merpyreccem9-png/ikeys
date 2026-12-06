@@ -37,6 +37,11 @@ class KeyMetrics(val width: Dp) {
     val labelSize: Dp = f(66f)
     val iconSize: Dp = f(56f)
 
+    /** Ряд цифр: 10 клавиш, ниже и с большим зазором, чем у букв. */
+    val digitHeight: Dp = f(94f)
+    val digitGap: Dp = f(16f)
+    val digitWidth: Dp = (width - edge * 2 - digitGap * 9) / 10
+
     /** Ширина клавиши в ряду из 11 элементов. */
     val keyWidth: Dp = (width - edge * 2 - gap * 10) / 11
 }
